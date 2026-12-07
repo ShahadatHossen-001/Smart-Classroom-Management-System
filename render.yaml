@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: scsms-bau
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /index.php
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTO_INIT_DB
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: SETUP_TOKEN
+        generateValue: true

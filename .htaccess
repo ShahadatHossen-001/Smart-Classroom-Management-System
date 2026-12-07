@@ -1,0 +1,17 @@
+# Smart Classroom and Schedule Management System (SCSMS)
+# Apache Configuration
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine Off
+</IfModule>
+
+# Block web access to deployment/environment files
+<FilesMatch "^(\.env|\.env\.example|render\.yaml|Dockerfile|docker-entrypoint\.sh|\.gitignore|\.dockerignore)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>

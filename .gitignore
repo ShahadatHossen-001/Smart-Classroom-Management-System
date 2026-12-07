@@ -1,0 +1,16 @@
+# Environment variables
+.env
+.env.local
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime uploaded complaint photos (keep directory & .htaccess)
+uploads/problems/*
+!uploads/problems/.gitkeep
+
+# Temporary logs or SQL dumps
+*.log
