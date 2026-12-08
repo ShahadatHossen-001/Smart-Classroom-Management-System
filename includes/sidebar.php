@@ -6,6 +6,7 @@
 
 $user = current_user();
 $role = $user['role'] ?? 'student';
+$isCR = is_cr_student($user);
 $currentScript = basename($_SERVER['PHP_SELF']);
 $currentDir = basename(dirname($_SERVER['PHP_SELF']));
 ?>
@@ -70,10 +71,6 @@ $currentDir = basename(dirname($_SERVER['PHP_SELF']));
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                 <span>Room Recommender</span>
             </a>
-            <a href="<?= BASE_URL ?>teacher/booking.php" class="sidebar-link <?= ($currentScript === 'booking.php') ? 'active' : '' ?>">
-                <i class="fa-solid fa-calendar-plus"></i>
-                <span>Request Room Booking</span>
-            </a>
             <a href="<?= BASE_URL ?>teacher/availability.php" class="sidebar-link <?= ($currentScript === 'availability.php') ? 'active' : '' ?>">
                 <i class="fa-solid fa-magnifying-glass-chart"></i>
                 <span>Check Availability</span>
@@ -99,10 +96,26 @@ $currentDir = basename(dirname($_SERVER['PHP_SELF']));
                 <i class="fa-solid fa-calendar-days"></i>
                 <span>Weekly Routine</span>
             </a>
-            <a href="<?= BASE_URL ?>student/availability.php" class="sidebar-link <?= ($currentScript === 'availability.php') ? 'active' : '' ?>">
-                <i class="fa-solid fa-door-open"></i>
-                <span>Live Room Availability</span>
-            </a>
+
+            <?php if ($isCR): ?>
+                <div class="menu-label mt-3">CR Classroom Access</div>
+                <a href="<?= BASE_URL ?>student/index.php#book-classroom" class="sidebar-link">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <span>Book a Classroom</span>
+                </a>
+                <a href="<?= BASE_URL ?>student/availability.php" class="sidebar-link <?= ($currentScript === 'availability.php') ? 'active' : '' ?>">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span>Available Classrooms</span>
+                </a>
+                <a href="<?= BASE_URL ?>student/index.php#my-booking-requests" class="sidebar-link">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    <span>My Booking Requests</span>
+                </a>
+                <a href="<?= BASE_URL ?>student/index.php#booking-history" class="sidebar-link">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Booking History</span>
+                </a>
+            <?php endif; ?>
 
             <div class="menu-label mt-3">Helpdesk</div>
             <a href="<?= BASE_URL ?>student/report_problem.php" class="sidebar-link <?= ($currentScript === 'report_problem.php') ? 'active' : '' ?>">
@@ -140,7 +153,12 @@ $currentDir = basename(dirname($_SERVER['PHP_SELF']));
                 <?= strtoupper(substr($user['name'] ?? 'U', 0, 1)) ?>
             </div>
             <div style="flex: 1; min-width: 0;">
-                <div class="text-white text-truncate fw-semibold small"><?= htmlspecialchars($user['name'] ?? 'User') ?></div>
+                <div class="text-white text-truncate fw-semibold small">
+                    <?= htmlspecialchars($user['name'] ?? 'User') ?>
+                    <?php if ($isCR): ?>
+                        <span class="badge bg-info text-dark ms-1" style="font-size: 0.62rem;">CR</span>
+                    <?php endif; ?>
+                </div>
                 <div class="text-muted text-truncate" style="font-size: 0.72rem;"><?= htmlspecialchars($user['department'] ?? 'BAU') ?></div>
             </div>
             <a href="<?= BASE_URL ?>logout.php" class="text-muted hover-text-white p-1" title="Sign Out">

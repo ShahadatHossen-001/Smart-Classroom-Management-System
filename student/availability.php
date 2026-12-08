@@ -8,7 +8,8 @@ require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-require_role('student');
+require_cr();
+$user = current_user();
 $pdo = getDBConnection();
 
 $selectedDay = $_GET['day'] ?? date('l');
@@ -27,8 +28,8 @@ foreach ($classrooms as $cr) {
     $availabilityList[] = $cr;
 }
 
-$pageTitle = 'Classroom Availability Finder';
-$pageSubtitle = 'Locate unoccupied lecture rooms and labs for individual or group study';
+$pageTitle = 'Available Classrooms (CR)';
+$pageSubtitle = 'Locate unoccupied lecture rooms and labs for ' . htmlspecialchars($user['cr_batch']) . ' (' . htmlspecialchars($user['cr_section']) . ')';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -96,7 +97,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <strong><?= htmlspecialchars($r['availability_details']) ?></strong>
                     </div>
 
-                    <div class="d-flex justify-content-between text-muted small">
+                    <div class="d-flex justify-content-between text-muted small <?= $r['availability_status'] === 'available' ? 'mb-3' : '' ?>">
                         <span><i class="fa-solid fa-users me-1"></i>Capacity: <strong><?= $r['capacity'] ?> Seats</strong></span>
                         <div class="d-flex gap-2">
                             <?php if ($r['projector']): ?><i class="fa-solid fa-video text-primary" title="Projector"></i><?php endif; ?>
@@ -104,6 +105,11 @@ require_once __DIR__ . '/../includes/header.php';
                             <?php if ($r['computer']): ?><i class="fa-solid fa-desktop text-secondary" title="PC Lab"></i><?php endif; ?>
                         </div>
                     </div>
+                    <?php if ($r['availability_status'] === 'available'): ?>
+                        <a href="<?= BASE_URL ?>student/index.php?room_id=<?= $r['id'] ?>&date=<?= urlencode($selectedDate) ?>&start_time=<?= urlencode($startTime) ?>&end_time=<?= urlencode($endTime) ?>#book-classroom" class="btn btn-sm btn-primary w-100">
+                            <i class="fa-solid fa-calendar-plus me-1"></i>Book This Room
+                        </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

@@ -27,22 +27,10 @@ $stmtToday = $pdo->prepare("
 $stmtToday->execute([$user['id'], $todayDay]);
 $myTodayClasses = $stmtToday->fetchAll();
 
-// Teacher bookings count
-$stmtBookings = $pdo->prepare("SELECT COUNT(*) FROM bookings WHERE user_id = ? AND status = 'pending'");
-$stmtBookings->execute([$user['id']]);
-$myPendingBookings = $stmtBookings->fetchColumn();
-
-// Teacher recent bookings
-$stmtMyBookings = $pdo->prepare("
-    SELECT b.*, r.room_number, r.building 
-    FROM bookings b
-    JOIN classrooms r ON b.classroom_id = r.id
-    WHERE b.user_id = ?
-    ORDER BY b.date DESC, b.start_time DESC
-    LIMIT 5
-");
-$stmtMyBookings->execute([$user['id']]);
-$myBookingsList = $stmtMyBookings->fetchAll();
+// Teacher total weekly scheduled slots
+$stmtWeekly = $pdo->prepare("SELECT COUNT(*) FROM schedules WHERE teacher_id = ?");
+$stmtWeekly->execute([$user['id']]);
+$myWeeklyClasses = (int)$stmtWeekly->fetchColumn();
 
 // Teacher complaints count
 $stmtProbs = $pdo->prepare("SELECT COUNT(*) FROM problems WHERE reported_by = ? AND status != 'Resolved'");
@@ -71,12 +59,12 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="col-sm-6 col-lg-4">
         <div class="card card-modern stat-card">
             <div>
-                <div class="stat-val text-warning-emphasis"><?= $myPendingBookings ?></div>
-                <div class="stat-label">Pending Room Requests</div>
-                <div class="small text-muted mt-1"><a href="<?= BASE_URL ?>teacher/booking.php" class="text-decoration-none">Manage requests &rarr;</a></div>
+                <div class="stat-val text-info"><?= $myWeeklyClasses ?></div>
+                <div class="stat-label">Weekly Scheduled Classes</div>
+                <div class="small text-muted mt-1"><a href="<?= BASE_URL ?>teacher/schedule.php" class="text-decoration-none">View full timetable &rarr;</a></div>
             </div>
-            <div class="stat-icon bg-icon-warning">
-                <i class="fa-solid fa-calendar-plus"></i>
+            <div class="stat-icon bg-icon-info">
+                <i class="fa-solid fa-calendar-week"></i>
             </div>
         </div>
     </div>
@@ -163,44 +151,27 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     </div>
 
-    <!-- My Room Bookings -->
+    <!-- Quick Faculty Actions -->
     <div class="col-lg-5">
-        <div class="card card-modern border-0">
-            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <div class="card card-modern border-0 h-100">
+            <div class="card-header bg-white border-0 py-3">
                 <h5 class="fw-bold mb-0 text-dark">
-                    <i class="fa-solid fa-clock-rotate-left text-warning me-2"></i>My Booking Requests
+                    <i class="fa-solid fa-bolt text-primary me-2"></i>Faculty Tools &amp; Support
                 </h5>
-                <a href="<?= BASE_URL ?>teacher/booking.php" class="btn btn-sm btn-outline-warning text-dark">Request Room</a>
             </div>
-            <div class="card-body p-0">
-                <?php if (empty($myBookingsList)): ?>
-                    <div class="p-4 text-center text-muted">
-                        <i class="fa-regular fa-calendar-plus fs-2 text-secondary opacity-50 mb-2"></i>
-                        <p class="small mb-0">No booking requests submitted yet.</p>
-                    </div>
-                <?php else: ?>
-                    <div class="list-group list-group-flush">
-                        <?php foreach ($myBookingsList as $b): ?>
-                            <div class="list-group-item p-3">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-bold small text-dark"><?= htmlspecialchars($b['room_number']) ?> &bull; <?= date('M d, Y', strtotime($b['date'])) ?></span>
-                                    <?= get_status_badge($b['status']) ?>
-                                </div>
-                                <div class="text-muted small mb-1">
-                                    <i class="fa-regular fa-clock me-1"></i><?= format_time($b['start_time']) ?> - <?= format_time($b['end_time']) ?>
-                                </div>
-                                <div class="small text-truncate text-secondary">
-                                    <strong>Purpose:</strong> <?= htmlspecialchars($b['purpose']) ?>
-                                </div>
-                                <?php if ($b['admin_remarks']): ?>
-                                    <div class="mt-1 small bg-light p-1 rounded text-primary">
-                                        <em>Admin: <?= htmlspecialchars($b['admin_remarks']) ?></em>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
+            <div class="card-body d-flex flex-column gap-3">
+                <a href="<?= BASE_URL ?>teacher/schedule.php" class="btn btn-outline-primary text-start py-2 px-3">
+                    <i class="fa-solid fa-calendar-week me-2"></i>View Personal Teaching Timetable
+                </a>
+                <a href="<?= BASE_URL ?>teacher/recommend.php" class="btn btn-outline-info text-dark text-start py-2 px-3">
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Smart Classroom Recommender
+                </a>
+                <a href="<?= BASE_URL ?>teacher/availability.php" class="btn btn-outline-success text-start py-2 px-3">
+                    <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Check Live Classroom Availability
+                </a>
+                <a href="<?= BASE_URL ?>teacher/report_problem.php" class="btn btn-outline-warning text-dark text-start py-2 px-3">
+                    <i class="fa-solid fa-bullhorn me-2"></i>Report Classroom Facility Issue
+                </a>
             </div>
         </div>
     </div>

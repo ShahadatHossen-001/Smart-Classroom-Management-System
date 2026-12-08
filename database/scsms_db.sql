@@ -25,6 +25,11 @@ CREATE TABLE `users` (
   `role` ENUM('admin', 'teacher', 'student', 'maintenance') NOT NULL DEFAULT 'student',
   `department` VARCHAR(100) DEFAULT 'Bioinformatics Engineering',
   `phone` VARCHAR(30) DEFAULT NULL,
+  `is_cr` TINYINT(1) NOT NULL DEFAULT 0,
+  `cr_department` VARCHAR(100) DEFAULT NULL,
+  `cr_batch` VARCHAR(50) DEFAULT NULL,
+  `cr_semester` VARCHAR(50) DEFAULT NULL,
+  `cr_section` VARCHAR(50) DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -90,6 +95,10 @@ CREATE TABLE `bookings` (
   `expected_attendance` INT DEFAULT 30,
   `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
   `admin_remarks` TEXT DEFAULT NULL,
+  `cr_department` VARCHAR(100) DEFAULT NULL,
+  `cr_batch` VARCHAR(50) DEFAULT NULL,
+  `cr_semester` VARCHAR(50) DEFAULT NULL,
+  `cr_section` VARCHAR(50) DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
   FOREIGN KEY (`classroom_id`) REFERENCES `classrooms`(`id`) ON DELETE CASCADE
@@ -185,6 +194,9 @@ INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `department`, `p
 (55, 'Anindyo Sarker', '2409030@bau.edu.bd', '$2y$10$TKh8H1.PfQx37YgCzwiKb.KjNyWgaHb9cbcoQgdIVFlYg7B77UdFm', 'student', 'Bioinformatics Engineering', '+880 1711 409030'),
 (56, 'Demo Student', 'student@bau.edu.bd', '$2y$10$TKh8H1.PfQx37YgCzwiKb.KjNyWgaHb9cbcoQgdIVFlYg7B77UdFm', 'student', 'Bioinformatics Engineering', '+880 1711 000004');
 
+-- Assign default CR privilege for Batch 04 Section A
+UPDATE `users` SET `is_cr` = 1, `cr_department` = 'Bioinformatics Engineering', `cr_batch` = 'Batch 04', `cr_semester` = 'Level 1, Semester 1', `cr_section` = 'Section A' WHERE `id` = 51;
+
 -- Classrooms (matching PDF sample data)
 INSERT INTO `classrooms` (`id`, `room_number`, `building`, `floor`, `capacity`, `projector`, `ac`, `computer`, `whiteboard`, `status`) VALUES
 (1, 'Room 204', 'Academic Complex', '2nd Floor', 50, 1, 1, 1, 1, 'active'),
@@ -216,10 +228,10 @@ INSERT INTO `schedules` (`id`, `course_id`, `teacher_id`, `classroom_id`, `secti
 (4, 1, 3, 1, 1, 'Wednesday', '11:30:00', '13:00:00'),
 (5, 3, 6, 4, 1, 'Thursday', '14:00:00', '15:30:00');
 
--- Bookings
-INSERT INTO `bookings` (`id`, `user_id`, `classroom_id`, `date`, `start_time`, `end_time`, `purpose`, `expected_attendance`, `status`, `admin_remarks`) VALUES
-(1, 3, 4, '2026-10-10', '14:00:00', '16:00:00', 'Makeup Class on Internet Programming Frameworks', 45, 'pending', NULL),
-(2, 2, 1, '2026-10-12', '11:00:00', '12:30:00', 'Bioinformatics Research Paper Presentation', 35, 'approved', 'Approved. Audio system arranged.');
+-- Bookings (requested by CR)
+INSERT INTO `bookings` (`id`, `user_id`, `classroom_id`, `date`, `start_time`, `end_time`, `purpose`, `expected_attendance`, `status`, `admin_remarks`, `cr_department`, `cr_batch`, `cr_semester`, `cr_section`) VALUES
+(1, 51, 4, '2026-10-10', '14:00:00', '16:00:00', 'Extra Class on Internet Programming Frameworks (Batch 04)', 45, 'pending', NULL, 'Bioinformatics Engineering', 'Batch 04', 'Level 1, Semester 1', 'Section A'),
+(2, 51, 1, '2026-10-12', '11:00:00', '12:30:00', 'Bioinformatics Seminar Presentation (Batch 04)', 35, 'approved', 'Approved. Audio system arranged.', 'Bioinformatics Engineering', 'Batch 04', 'Level 1, Semester 1', 'Section A');
 
 -- Problems (matching Scenario 2 in PDF)
 INSERT INTO `problems` (`id`, `reported_by`, `classroom_id`, `category`, `description`, `image`, `priority`, `status`, `assigned_to`, `resolution_notes`) VALUES
@@ -229,7 +241,7 @@ INSERT INTO `problems` (`id`, `reported_by`, `classroom_id`, `category`, `descri
 
 -- Notifications
 INSERT INTO `notifications` (`user_id`, `message`, `type`, `link`, `is_read`) VALUES
-(3, 'Your room booking request for Room 204 on 2026-10-12 has been approved.', 'booking', 'teacher/booking.php', 0),
+(51, 'Your room booking request for Room 204 on 2026-10-12 has been approved.', 'booking', 'student/index.php#booking-history', 0),
 (51, 'Your reported issue regarding Projector in Room 302 has been assigned to technician Rafiqul Islam.', 'problem', 'student/complaints.php', 0),
 (25, 'You have been assigned a new problem ticket: Room 302 (Projector).', 'problem', 'maintenance/index.php', 0),
-(1, 'New room booking request submitted by Mr. Md. Sayeed Iftekhar Yousuf for Room 401.', 'booking', 'admin/bookings.php', 0);
+(1, 'New room booking request submitted by CR Shahadat Hossen for Room 401.', 'booking', 'admin/bookings.php', 0);

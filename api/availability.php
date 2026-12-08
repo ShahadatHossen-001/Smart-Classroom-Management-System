@@ -9,6 +9,19 @@ require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 
+if (!is_logged_in()) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit;
+}
+
+$user = current_user();
+if (($user['role'] ?? '') === 'student' && !is_cr_student($user)) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Forbidden: Classroom availability is restricted to assigned CRs, teachers, and administrators.']);
+    exit;
+}
+
 $day = $_GET['day'] ?? date('l');
 $date = $_GET['date'] ?? date('Y-m-d');
 $startTime = $_GET['start_time'] ?? date('H:00');

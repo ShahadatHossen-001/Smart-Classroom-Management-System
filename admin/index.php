@@ -9,6 +9,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 require_role('admin');
+ensure_cr_schema_ready();
 $pdo = getDBConnection();
 
 // Aggregate Queries for Summary Statistics
@@ -25,7 +26,10 @@ $totalUsers = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
 
 // Fetch Pending Bookings requiring approval
 $stmtPending = $pdo->query("
-    SELECT b.*, u.name as teacher_name, u.email as teacher_email, r.room_number, r.building 
+    SELECT b.*, u.name as teacher_name, u.email as teacher_email, u.role as requester_role,
+           COALESCE(b.cr_batch, u.cr_batch) as req_batch,
+           COALESCE(b.cr_section, u.cr_section) as req_section,
+           r.room_number, r.building 
     FROM bookings b
     JOIN users u ON b.user_id = u.id
     JOIN classrooms r ON b.classroom_id = r.id
@@ -157,7 +161,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <table class="table align-middle mb-0">
                             <thead class="table-light small">
                                 <tr>
-                                    <th>Teacher</th>
+                                    <th>Requested By</th>
                                     <th>Classroom</th>
                                     <th>Date &amp; Time</th>
                                     <th>Purpose</th>
@@ -169,7 +173,9 @@ require_once __DIR__ . '/../includes/header.php';
                                     <tr>
                                         <td>
                                             <div class="fw-semibold small"><?= htmlspecialchars($b['teacher_name']) ?></div>
-                                            <div class="text-muted" style="font-size:0.75rem;"><?= htmlspecialchars($b['teacher_email']) ?></div>
+                                            <div class="text-muted" style="font-size:0.75rem;">
+                                                <?= $b['requester_role'] === 'student' ? 'CR' . ($b['req_batch'] ? ' &bull; ' . htmlspecialchars($b['req_batch']) . ($b['req_section'] ? ' (' . htmlspecialchars($b['req_section']) . ')' : '') : '') : htmlspecialchars($b['teacher_email']) ?>
+                                            </div>
                                         </td>
                                         <td>
                                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle">

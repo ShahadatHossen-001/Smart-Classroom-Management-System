@@ -9,6 +9,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 require_role('admin');
+ensure_cr_schema_ready();
 $pdo = getDBConnection();
 
 // Handle Approve / Reject Actions
@@ -18,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_booking'])) {
     $remarks = trim($_POST['admin_remarks'] ?? '');
 
     // Get booking details
-    $stmt = $pdo->prepare("SELECT b.*, r.room_number, u.name as teacher_name FROM bookings b JOIN classrooms r ON b.classroom_id = r.id JOIN users u ON b.user_id = u.id WHERE b.id = ?");
+    $stmt = $pdo->prepare("SELECT b.*, r.room_number, u.name as requester_name, u.role as requester_role FROM bookings b JOIN classrooms r ON b.classroom_id = r.id JOIN users u ON b.user_id = u.id WHERE b.id = ?");
     $stmt->execute([$bookingId]);
     $booking = $stmt->fetch();
 
@@ -36,12 +37,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_booking'])) {
         $update = $pdo->prepare("UPDATE bookings SET status = ?, admin_remarks = ? WHERE id = ?");
         $update->execute([$decision, $remarks, $bookingId]);
 
-        // Send Notification to user
+        // Send Notification to CR / requester
         $notifMsg = "Your booking request for {$booking['room_number']} on " . date('M d, Y', strtotime($booking['date'])) . " has been " . strtoupper($decision) . ".";
         if ($remarks) {
             $notifMsg .= " Note: {$remarks}";
         }
-        create_notification($booking['user_id'], $notifMsg, 'booking', 'teacher/booking.php');
+        $notifLink = ($booking['requester_role'] === 'student') ? 'student/index.php#booking-history' : 'notifications.php';
+        create_notification($booking['user_id'], $notifMsg, 'booking', $notifLink);
 
         $_SESSION['flash_success'] = "Booking #{$bookingId} marked as " . ucfirst($decision) . " successfully.";
         header('Location: ' . BASE_URL . 'admin/bookings.php');
@@ -52,7 +54,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_booking'])) {
 // Filter by status
 $statusFilter = $_GET['status'] ?? '';
 $sql = "
-    SELECT b.*, r.room_number, r.building, r.capacity, u.name as requester_name, u.email as requester_email, u.role as requester_role
+    SELECT b.*, r.room_number, r.building, r.capacity,
+           u.name as requester_name, u.email as requester_email, u.role as requester_role, u.is_cr,
+           COALESCE(b.cr_department, u.cr_department) as req_department,
+           COALESCE(b.cr_batch, u.cr_batch) as req_batch,
+           COALESCE(b.cr_semester, u.cr_semester) as req_semester,
+           COALESCE(b.cr_section, u.cr_section) as req_section
     FROM bookings b
     JOIN classrooms r ON b.classroom_id = r.id
     JOIN users u ON b.user_id = u.id
@@ -70,7 +77,7 @@ $stmt->execute($params);
 $bookings = $stmt->fetchAll();
 
 $pageTitle = 'Room Booking Approvals';
-$pageSubtitle = 'Review, approve, or reject reservations requested by faculty and staff';
+$pageSubtitle = 'Review, approve, or reject classroom booking requests submitted by CRs';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -115,7 +122,15 @@ require_once __DIR__ . '/../includes/header.php';
                                 </td>
                                 <td>
                                     <div class="fw-semibold small text-dark"><?= htmlspecialchars($b['requester_name']) ?></div>
-                                    <span class="badge bg-light text-secondary border" style="font-size:0.7rem;"><?= ucfirst($b['requester_role']) ?></span>
+                                    <?php if ($b['requester_role'] === 'student'): ?>
+                                        <span class="badge bg-info text-dark" style="font-size:0.68rem;">CR</span>
+                                        <div class="text-muted" style="font-size:0.72rem;">
+                                            <?= htmlspecialchars($b['req_batch'] ?: '') ?>
+                                            <?= $b['req_section'] ? ' • ' . htmlspecialchars($b['req_section']) : '' ?>
+                                        </div>
+                                    <?php else: ?>
+                                        <span class="badge bg-light text-secondary border" style="font-size:0.7rem;"><?= ucfirst($b['requester_role']) ?></span>
+                                    <?php endif; ?>
                                 </td>
                                 <td>
                                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
@@ -195,7 +210,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Remarks / Feedback for Instructor</label>
+                        <label class="form-label small fw-semibold">Remarks / Feedback for CR</label>
                         <textarea name="admin_remarks" id="modalRemarks" class="form-control" rows="3" placeholder="e.g. Approved. Keys can be collected from academic office."></textarea>
                     </div>
                 </div>
@@ -212,7 +227,10 @@ require_once __DIR__ . '/../includes/header.php';
 <script>
 function openReviewModal(b) {
     document.getElementById('modalBookingId').value = b.id;
-    document.getElementById('modalRequester').innerText = b.requester_name + ' (' + b.requester_role + ')';
+    const roleLabel = b.requester_role === 'student'
+        ? 'CR' + (b.req_batch ? ' • ' + b.req_batch + (b.req_section ? ' (' + b.req_section + ')' : '') : '')
+        : b.requester_role;
+    document.getElementById('modalRequester').innerText = b.requester_name + ' (' + roleLabel + ')';
     document.getElementById('modalRoom').innerText = b.room_number + ' - ' + b.building;
     document.getElementById('modalDateTime').innerText = b.date + ' | ' + b.start_time + ' - ' + b.end_time;
     document.getElementById('modalPurpose').innerText = b.purpose + ' (' + b.expected_attendance + ' attendees)';

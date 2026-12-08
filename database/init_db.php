@@ -41,6 +41,62 @@ function isDatabaseInitialized(PDO $pdo): bool {
 }
 
 /**
+ * Idempotently add CR privilege columns to existing `users` and `bookings` tables.
+ */
+function ensureCRSchemaColumns(PDO $pdo): void {
+    $userColStmt = $pdo->query("SHOW COLUMNS FROM `users`");
+    $userCols = $userColStmt->fetchAll(PDO::FETCH_COLUMN);
+
+    $addedIsCr = false;
+    if (!in_array('is_cr', $userCols, true)) {
+        $pdo->exec("ALTER TABLE `users` ADD COLUMN `is_cr` TINYINT(1) NOT NULL DEFAULT 0 AFTER `phone`");
+        $addedIsCr = true;
+    }
+    if (!in_array('cr_department', $userCols, true)) {
+        $pdo->exec("ALTER TABLE `users` ADD COLUMN `cr_department` VARCHAR(100) DEFAULT NULL AFTER `is_cr`");
+    }
+    if (!in_array('cr_batch', $userCols, true)) {
+        $pdo->exec("ALTER TABLE `users` ADD COLUMN `cr_batch` VARCHAR(50) DEFAULT NULL AFTER `cr_department`");
+    }
+    if (!in_array('cr_semester', $userCols, true)) {
+        $pdo->exec("ALTER TABLE `users` ADD COLUMN `cr_semester` VARCHAR(50) DEFAULT NULL AFTER `cr_batch`");
+    }
+    if (!in_array('cr_section', $userCols, true)) {
+        $pdo->exec("ALTER TABLE `users` ADD COLUMN `cr_section` VARCHAR(50) DEFAULT NULL AFTER `cr_semester`");
+    }
+
+    // On first-time migration of an existing DB, assign default CR privilege to student 2409026 if present
+    if ($addedIsCr) {
+        $pdo->prepare("
+            UPDATE `users`
+            SET `is_cr` = 1,
+                `cr_department` = 'Bioinformatics Engineering',
+                `cr_batch` = 'Batch 04',
+                `cr_semester` = 'Level 1, Semester 1',
+                `cr_section` = 'Section A'
+            WHERE `email` = '2409026@bau.edu.bd' AND `role` = 'student'
+        ")->execute();
+    }
+
+    $bookingTableStmt = $pdo->query("SHOW TABLES LIKE 'bookings'");
+    if ($bookingTableStmt->fetchColumn()) {
+        $bookingCols = $pdo->query("SHOW COLUMNS FROM `bookings`")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('cr_department', $bookingCols, true)) {
+            $pdo->exec("ALTER TABLE `bookings` ADD COLUMN `cr_department` VARCHAR(100) DEFAULT NULL AFTER `admin_remarks`");
+        }
+        if (!in_array('cr_batch', $bookingCols, true)) {
+            $pdo->exec("ALTER TABLE `bookings` ADD COLUMN `cr_batch` VARCHAR(50) DEFAULT NULL AFTER `cr_department`");
+        }
+        if (!in_array('cr_semester', $bookingCols, true)) {
+            $pdo->exec("ALTER TABLE `bookings` ADD COLUMN `cr_semester` VARCHAR(50) DEFAULT NULL AFTER `cr_batch`");
+        }
+        if (!in_array('cr_section', $bookingCols, true)) {
+            $pdo->exec("ALTER TABLE `bookings` ADD COLUMN `cr_section` VARCHAR(50) DEFAULT NULL AFTER `cr_semester`");
+        }
+    }
+}
+
+/**
  * Executes scsms_db.sql against the active database connection without
  * hardcoded CREATE DATABASE / USE statements so it works on any cloud DB name.
  */
@@ -87,7 +143,9 @@ if (php_sapi_name() === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ===
         echo "[SCSMS init_db] Checking database '" . DB_NAME . "' on " . DB_HOST . ":" . DB_PORT . "...\n";
         $pdo = connectOrCreateTargetDatabase();
         if (isDatabaseInitialized($pdo)) {
-            echo "[SCSMS init_db] Database already initialized. Preserving existing data.\n";
+            echo "[SCSMS init_db] Database already initialized. Ensuring CR schema columns...\n";
+            ensureCRSchemaColumns($pdo);
+            echo "[SCSMS init_db] Schema up to date. Preserving existing data.\n";
         } else {
             echo "[SCSMS init_db] Empty database detected. Importing schema and real BAU data...\n";
             runDatabaseSchemaAndSeed($pdo);

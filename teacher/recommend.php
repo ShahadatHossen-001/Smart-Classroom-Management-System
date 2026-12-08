@@ -142,7 +142,6 @@ require_once __DIR__ . '/../includes/header.php';
                             <th>Fit Efficiency</th>
                             <th>Facilities</th>
                             <th>Status</th>
-                            <th class="text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -189,11 +188,6 @@ require_once __DIR__ . '/../includes/header.php';
                                     <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
                                         <i class="fa-solid fa-circle-check me-1"></i>Available
                                     </span>
-                                </td>
-                                <td class="text-end">
-                                    <a href="<?= BASE_URL ?>teacher/booking.php?room_id=<?= $rec['id'] ?>&date=<?= urlencode($date) ?>&start_time=<?= urlencode($startTime) ?>&end_time=<?= urlencode($endTime) ?>&attendance=<?= $capacity ?>" class="btn btn-sm <?= $rec['rank'] === 1 ? 'btn-primary' : 'btn-outline-primary' ?>">
-                                        <i class="fa-solid fa-calendar-plus me-1"></i>Book Room
-                                    </a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

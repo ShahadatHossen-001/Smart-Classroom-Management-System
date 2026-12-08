@@ -8,7 +8,7 @@ require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-require_login();
+require_role(['teacher', 'admin']);
 $pdo = getDBConnection();
 
 $selectedDay = $_GET['day'] ?? date('l');
@@ -96,7 +96,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <strong><?= htmlspecialchars($r['availability_details']) ?></strong>
                     </div>
 
-                    <div class="d-flex justify-content-between text-muted small mb-3">
+                    <div class="d-flex justify-content-between text-muted small">
                         <span><i class="fa-solid fa-users me-1"></i>Capacity: <strong><?= $r['capacity'] ?></strong></span>
                         <div class="d-flex gap-2">
                             <?php if ($r['projector']): ?><i class="fa-solid fa-video text-primary" title="Projector"></i><?php endif; ?>
@@ -104,12 +104,6 @@ require_once __DIR__ . '/../includes/header.php';
                             <?php if ($r['computer']): ?><i class="fa-solid fa-desktop text-secondary" title="PC Lab"></i><?php endif; ?>
                         </div>
                     </div>
-
-                    <?php if (current_user()['role'] === 'teacher' && $r['availability_status'] === 'available'): ?>
-                        <a href="<?= BASE_URL ?>teacher/booking.php?room_id=<?= $r['id'] ?>&date=<?= urlencode($selectedDate) ?>&start_time=<?= urlencode($startTime) ?>&end_time=<?= urlencode($endTime) ?>" class="btn btn-sm btn-outline-primary w-100">
-                            <i class="fa-solid fa-calendar-plus me-1"></i>Book for this slot
-                        </a>
-                    <?php endif; ?>
                 </div>
             </div>
         </div>

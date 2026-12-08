@@ -10,13 +10,20 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 if (!is_logged_in()) {
+    http_response_code(401);
     echo json_encode(['error' => 'Unauthorized']);
     exit;
 }
 
+$user = current_user();
 $type = $_GET['type'] ?? 'schedule';
 
 if ($type === 'booking') {
+    if (!is_cr_student($user) && ($user['role'] ?? '') !== 'admin') {
+        http_response_code(403);
+        echo json_encode(['error' => 'Forbidden: Only assigned CRs can check classroom booking conflicts.']);
+        exit;
+    }
     $roomId = (int)($_GET['room_id'] ?? 0);
     $date = $_GET['date'] ?? '';
     $startTime = $_GET['start_time'] ?? '';

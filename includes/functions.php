@@ -190,6 +190,84 @@ function check_booking_conflict($room_id, $date, $start_time, $end_time, $exclud
 }
 
 /**
+ * Submit Classroom Booking Request (CR-Only Server-Side Enforced)
+ * Returns: ['success' => bool, 'error' => ?string]
+ */
+function submit_cr_classroom_booking(array $user, array $input): array {
+    if (!function_exists('is_cr_student') || !is_cr_student($user)) {
+        return ['success' => false, 'error' => 'Unauthorized: Only assigned Class Representatives (CRs) can submit classroom booking requests.'];
+    }
+
+    $classroomId = (int)($input['classroom_id'] ?? 0);
+    $date = trim($input['date'] ?? '');
+    $startTime = trim($input['start_time'] ?? '');
+    $endTime = trim($input['end_time'] ?? '');
+    $purpose = trim($input['purpose'] ?? '');
+    $attendance = (int)($input['expected_attendance'] ?? 30);
+
+    if (!$classroomId || empty($date) || empty($startTime) || empty($endTime) || empty($purpose)) {
+        return ['success' => false, 'error' => 'Please complete all required booking fields.'];
+    }
+    if ($startTime >= $endTime) {
+        return ['success' => false, 'error' => 'Start time must be strictly before end time.'];
+    }
+    if (strtotime($date) < strtotime(date('Y-m-d'))) {
+        return ['success' => false, 'error' => 'Booking date cannot be in the past.'];
+    }
+    if ($attendance < 1) {
+        return ['success' => false, 'error' => 'Expected attendance must be at least 1.'];
+    }
+
+    $conflict = check_booking_conflict($classroomId, $date, $startTime, $endTime);
+    if ($conflict['has_conflict']) {
+        return ['success' => false, 'error' => 'Booking Conflict: ' . $conflict['reason']];
+    }
+
+    try {
+        $pdo = getDBConnection();
+        $stmt = $pdo->prepare("
+            INSERT INTO bookings (
+                user_id, classroom_id, date, start_time, end_time, purpose,
+                expected_attendance, status, cr_department, cr_batch, cr_semester, cr_section
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)
+        ");
+        $stmt->execute([
+            $user['id'],
+            $classroomId,
+            $date,
+            $startTime,
+            $endTime,
+            $purpose,
+            $attendance,
+            $user['cr_department'],
+            $user['cr_batch'],
+            $user['cr_semester'],
+            $user['cr_section']
+        ]);
+
+        // Notify Administrators of the new CR booking request
+        $admins = $pdo->query("SELECT id FROM users WHERE role = 'admin'")->fetchAll();
+        $roomStmt = $pdo->prepare("SELECT room_number FROM classrooms WHERE id = ?");
+        $roomStmt->execute([$classroomId]);
+        $rNum = $roomStmt->fetchColumn();
+
+        $crContext = "{$user['cr_batch']} ({$user['cr_section']}, {$user['cr_semester']})";
+        foreach ($admins as $adm) {
+            create_notification(
+                $adm['id'],
+                "New booking request from CR {$user['name']} [{$crContext}] for {$rNum} on {$date}.",
+                'booking',
+                'admin/bookings.php'
+            );
+        }
+
+        return ['success' => true, 'error' => null];
+    } catch (Exception $e) {
+        return ['success' => false, 'error' => 'Database error while submitting booking request.'];
+    }
+}
+
+/**
  * Real-time Classroom Availability Checker
  * Returns: ['status' => 'available'|'occupied'|'maintenance', 'details' => string]
  */
