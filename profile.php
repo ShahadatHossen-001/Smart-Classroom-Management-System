@@ -69,14 +69,26 @@ require_once __DIR__ . '/includes/header.php';
                 <?= strtoupper(substr($user['name'], 0, 1)) ?>
             </div>
             <h5 class="fw-bold mb-1"><?= htmlspecialchars($user['name']) ?></h5>
-            <span class="role-pill <?= htmlspecialchars($user['role']) ?> mb-3 d-inline-block">
-                <?= ucfirst(htmlspecialchars($user['role'])) ?>
-            </span>
+            <div class="mb-3">
+                <span class="role-pill <?= htmlspecialchars($user['role']) ?> d-inline-block">
+                    <?= ucfirst(htmlspecialchars($user['role'])) ?>
+                </span>
+                <?php if (is_cr_student($user)): ?>
+                    <span class="badge bg-info text-dark ms-1">Class Representative (CR)</span>
+                <?php endif; ?>
+            </div>
             <hr class="my-3">
             <div class="text-start small">
                 <div class="mb-2 text-muted"><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></div>
                 <div class="mb-2 text-muted"><strong>Department:</strong> <?= htmlspecialchars($user['department']) ?></div>
-                <div class="text-muted"><strong>Phone:</strong> <?= htmlspecialchars($user['phone'] ?: 'Not configured') ?></div>
+                <div class="mb-2 text-muted"><strong>Phone:</strong> <?= htmlspecialchars($user['phone'] ?: 'Not configured') ?></div>
+                <?php if (is_cr_student($user)): ?>
+                    <hr class="my-2">
+                    <div class="text-primary fw-semibold mb-1"><i class="fa-solid fa-id-badge me-1"></i>CR Assigned Scope</div>
+                    <div class="text-muted"><strong>Batch:</strong> <?= htmlspecialchars($user['cr_batch']) ?></div>
+                    <div class="text-muted"><strong>Semester:</strong> <?= htmlspecialchars($user['cr_semester']) ?></div>
+                    <div class="text-muted"><strong>Section:</strong> <?= htmlspecialchars($user['cr_section']) ?></div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

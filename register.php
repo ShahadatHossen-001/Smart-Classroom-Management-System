@@ -155,6 +155,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border-color: #1e3152 !important;
             color: #ffffff !important;
         }
+        .form-control::placeholder {
+            color: #64748b !important;
+            opacity: 1;
+        }
         .form-control:focus, .form-select:focus {
             border-color: #38bdf8 !important;
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
@@ -189,7 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <h4 class="text-center fw-bold text-white mb-1">Create Account</h4>
-    <p class="text-center text-muted small mb-3">Join Smart Classroom &amp; Schedule Management System</p>
+    <p class="text-center small mb-3" style="color: #94a3b8 !important;">Join Smart Classroom &amp; Schedule Management System</p>
 
     <?php if ($error): ?>
         <div class="alert alert-danger d-flex align-items-center py-2 px-3 small rounded-3 mb-3" role="alert">

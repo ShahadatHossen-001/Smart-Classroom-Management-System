@@ -94,6 +94,12 @@ function ensureCRSchemaColumns(PDO $pdo): void {
             $pdo->exec("ALTER TABLE `bookings` ADD COLUMN `cr_section` VARCHAR(50) DEFAULT NULL AFTER `cr_semester`");
         }
     }
+
+    // Clean up any legacy notification links pointing to removed teacher booking page
+    $notifTableStmt = $pdo->query("SHOW TABLES LIKE 'notifications'");
+    if ($notifTableStmt->fetchColumn()) {
+        $pdo->exec("UPDATE `notifications` SET `link` = 'notifications.php' WHERE `link` = 'teacher/booking.php'");
+    }
 }
 
 /**

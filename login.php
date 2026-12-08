@@ -207,6 +207,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 0.92rem;
             padding: 10px 12px;
         }
+        .form-control::placeholder {
+            color: #64748b !important;
+            opacity: 1;
+        }
         .form-control:focus {
             border-color: #38bdf8 !important;
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
@@ -261,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <h4 class="text-center fw-extrabold text-white mb-1"><?= APP_SHORT_NAME ?></h4>
-    <p class="text-center text-muted small mb-3">Smart Classroom &amp; Schedule Management</p>
+    <p class="text-center small mb-3" style="color: #94a3b8 !important;">Smart Classroom &amp; Schedule Management</p>
 
     <!-- Role Selection Tabs -->
     <div class="role-tabs">
@@ -373,7 +377,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <!-- Sign Up / Register Prompt -->
     <div class="text-center pt-3 border-top" style="border-color: #1e3152 !important;">
-        <p class="small text-muted mb-2">New student or faculty member?</p>
+        <p class="small mb-2" style="color: #cbd5e1 !important;">New student or faculty member?</p>
         <a href="<?= BASE_URL ?>register.php" class="btn btn-outline-info btn-sm w-100 py-2 fw-semibold">
             <i class="fa-solid fa-user-plus me-1"></i>Create New Account / Register
         </a>
