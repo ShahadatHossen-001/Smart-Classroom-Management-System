@@ -652,28 +652,24 @@ if (is_logged_in()) {
                 <div class="team-card">
                     <div class="team-avatar"><i class="fa-solid fa-user-graduate"></i></div>
                     <div class="fw-bold" style="color: var(--text-primary);">Shahadat Hossen</div>
-                    <div class="text-muted small">Developer</div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-3">
                 <div class="team-card">
                     <div class="team-avatar"><i class="fa-solid fa-user-graduate"></i></div>
                     <div class="fw-bold" style="color: var(--text-primary);">MD. Foysal Mahmud</div>
-                    <div class="text-muted small">Developer</div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-3">
                 <div class="team-card">
                     <div class="team-avatar"><i class="fa-solid fa-user-graduate"></i></div>
                     <div class="fw-bold" style="color: var(--text-primary);">Md. Sowaib Abdullah</div>
-                    <div class="text-muted small">Developer</div>
                 </div>
             </div>
             <div class="col-sm-6 col-md-3">
                 <div class="team-card">
                     <div class="team-avatar"><i class="fa-solid fa-user-graduate"></i></div>
                     <div class="fw-bold" style="color: var(--text-primary);">Marzia Binte Aziz</div>
-                    <div class="text-muted small">Developer</div>
                 </div>
             </div>
         </div>
