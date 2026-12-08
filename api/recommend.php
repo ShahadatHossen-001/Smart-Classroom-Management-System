@@ -10,7 +10,15 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 if (!is_logged_in()) {
+    http_response_code(401);
     echo json_encode(['error' => 'Unauthorized']);
+    exit;
+}
+
+$user = current_user();
+if (!is_cr_student($user) && ($user['role'] ?? '') !== 'admin') {
+    http_response_code(403);
+    echo json_encode(['error' => 'Forbidden: Room recommendation is restricted exclusively to assigned CRs.']);
     exit;
 }
 

@@ -16,9 +16,9 @@ if (!is_logged_in()) {
 }
 
 $user = current_user();
-if (($user['role'] ?? '') === 'student' && !is_cr_student($user)) {
+if (!is_cr_student($user) && ($user['role'] ?? '') !== 'admin') {
     http_response_code(403);
-    echo json_encode(['error' => 'Forbidden: Classroom availability is restricted to assigned CRs, teachers, and administrators.']);
+    echo json_encode(['error' => 'Forbidden: Classroom availability is restricted exclusively to assigned CRs.']);
     exit;
 }
 

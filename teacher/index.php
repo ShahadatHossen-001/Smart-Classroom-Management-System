@@ -82,20 +82,7 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<!-- Quick Action Banner -->
-<div class="card card-modern p-4 mb-4 bg-white border-0">
-    <div class="row align-items-center g-3">
-        <div class="col-lg-8">
-            <h5 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-wand-magic-sparkles text-primary me-2"></i>Need an Extra Room or Makeup Class?</h5>
-            <p class="text-muted small mb-0">Use our Smart Room Recommendation engine to find available classrooms matching your exact student count and equipment needs (Projector, AC) with zero seat wastage.</p>
-        </div>
-        <div class="col-lg-4 text-lg-end">
-            <a href="<?= BASE_URL ?>teacher/recommend.php" class="btn btn-primary py-2 px-3">
-                <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Open Room Recommender
-            </a>
-        </div>
-    </div>
-</div>
+<!-- Quick Action Banner removed: Teacher Timetable & Support Focus -->
 
 <div class="row g-4 mb-4">
     <!-- Today's Teaching Schedule -->
@@ -163,14 +150,11 @@ require_once __DIR__ . '/../includes/header.php';
                 <a href="<?= BASE_URL ?>teacher/schedule.php" class="btn btn-outline-primary text-start py-2 px-3">
                     <i class="fa-solid fa-calendar-week me-2"></i>View Personal Teaching Timetable
                 </a>
-                <a href="<?= BASE_URL ?>teacher/recommend.php" class="btn btn-outline-info text-dark text-start py-2 px-3">
-                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Smart Classroom Recommender
-                </a>
-                <a href="<?= BASE_URL ?>teacher/availability.php" class="btn btn-outline-success text-start py-2 px-3">
-                    <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Check Live Classroom Availability
-                </a>
                 <a href="<?= BASE_URL ?>teacher/report_problem.php" class="btn btn-outline-warning text-dark text-start py-2 px-3">
                     <i class="fa-solid fa-bullhorn me-2"></i>Report Classroom Facility Issue
+                </a>
+                <a href="<?= BASE_URL ?>teacher/my_problems.php" class="btn btn-outline-secondary text-start py-2 px-3">
+                    <i class="fa-solid fa-list-check me-2"></i>Track My Reported Issues
                 </a>
             </div>
         </div>

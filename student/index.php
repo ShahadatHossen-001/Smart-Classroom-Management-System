@@ -144,7 +144,10 @@ require_once __DIR__ . '/../includes/header.php';
                 <a href="#book-classroom" class="btn btn-sm btn-primary">
                     <i class="fa-solid fa-calendar-plus me-1"></i>Book a Classroom
                 </a>
-                <a href="<?= BASE_URL ?>student/availability.php" class="btn btn-sm btn-outline-primary">
+                <a href="<?= BASE_URL ?>student/recommend.php" class="btn btn-sm btn-outline-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Room Recommender
+                </a>
+                <a href="<?= BASE_URL ?>student/availability.php" class="btn btn-sm btn-outline-success">
                     <i class="fa-solid fa-door-open me-1"></i>Available Classrooms
                 </a>
             </div>

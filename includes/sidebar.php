@@ -67,14 +67,6 @@ $currentDir = basename(dirname($_SERVER['PHP_SELF']));
                 <i class="fa-solid fa-calendar-week"></i>
                 <span>Personal Timetable</span>
             </a>
-            <a href="<?= BASE_URL ?>teacher/recommend.php" class="sidebar-link <?= ($currentScript === 'recommend.php') ? 'active' : '' ?>">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                <span>Room Recommender</span>
-            </a>
-            <a href="<?= BASE_URL ?>teacher/availability.php" class="sidebar-link <?= ($currentScript === 'availability.php') ? 'active' : '' ?>">
-                <i class="fa-solid fa-magnifying-glass-chart"></i>
-                <span>Check Availability</span>
-            </a>
 
             <div class="menu-label mt-3">Maintenance Support</div>
             <a href="<?= BASE_URL ?>teacher/report_problem.php" class="sidebar-link <?= ($currentScript === 'report_problem.php') ? 'active' : '' ?>">
@@ -106,6 +98,10 @@ $currentDir = basename(dirname($_SERVER['PHP_SELF']));
                 <a href="<?= BASE_URL ?>student/availability.php" class="sidebar-link <?= ($currentScript === 'availability.php') ? 'active' : '' ?>">
                     <i class="fa-solid fa-door-open"></i>
                     <span>Available Classrooms</span>
+                </a>
+                <a href="<?= BASE_URL ?>student/recommend.php" class="sidebar-link <?= ($currentScript === 'recommend.php') ? 'active' : '' ?>">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Room Recommender</span>
                 </a>
                 <a href="<?= BASE_URL ?>student/index.php#my-booking-requests" class="sidebar-link">
                     <i class="fa-solid fa-hourglass-half"></i>
